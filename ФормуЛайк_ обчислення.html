@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ФормуЛайк: обчислення</title>
+<meta name="claude:search" content="Навчальна вебсторінка-гра для 10 класу про програмні засоби для складних обчислень, аналізу даних і фінансових розрахунків: електронні таблиці, GeoGebra та інші. Учень обирає аватарку, розв'язує п'ять задач з різних предметних галузей і отримує підписників, лайки та гроші на картку. Схожа на стрічку соціальної мережи з інтерактивними калькуляторами та діаграмами.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дружня шкільна соцмережа, чиста й світла
+   IDEA: стрічка соцмережі «ФормуЛайк», де кожне завдання — пост, а бали — підписники
+   PICTURE: профіль з аватаркою та банківською карткою, живі графіки й таблиці-«скрини»
+   COLOUR and TYPE: білий фон, блакитні (#1e88e5) і зелені (#16a34a) вставки; Rubik
+   LAYOUT: вітальний екран → липка панель профілю → програми → 5 завдань → підсумок */
+:root{color-scheme:light;--bg:#fff;--ink:#14212e;--mut:#5b6b7b;--bl:#1e88e5;--bl2:#e8f3fd;--gr:#16a34a;--gr2:#e9f8ef;--ln:#dbe6ef;--red:#dc2626}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(26px,4vw,36px)}h3{font-size:20px}
+a{color:var(--bl)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(28px,4vw,56px) 0}
+button,input,select{font:inherit;font-size:16px}
+.btn{background:var(--bl);color:#fff;border:0;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:500}
+.btn.g{background:var(--gr)}.btn:focus-visible,input:focus-visible{outline:3px solid #90caf9;outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:default}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#welcome{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#fff 55%,var(--bl2) 75%,var(--gr2));overflow:auto;display:flex;align-items:center;justify-content:center;padding:20px}
+#welcome .box{max-width:760px;width:100%;text-align:center}
+.logo{font-weight:800;font-size:clamp(36px,7vw,58px);letter-spacing:-1px}
+.logo b{color:var(--bl)}.logo i{font-style:normal;color:var(--gr)}
+.greet{font-size:clamp(18px,2.6vw,22px);margin:6px 0 22px}
+.avs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:18px auto;max-width:680px}@media(max-width:600px){.avs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.avs button{border:3px solid transparent;background:#fff;border-radius:50%;padding:4px;cursor:pointer;box-shadow:0 4px 14px #1e88e522;transition:transform .2s}
+.avs button:hover{transform:translateY(-3px)}
+.avs button.on{border-color:var(--gr);box-shadow:0 0 0 4px var(--gr2)}
+.avs svg{display:block;width:100%;height:auto}
+.nick{padding:10px 14px;border:2px solid var(--ln);border-radius:12px;width:min(320px,100%);min-height:44px}
+.tabs{display:inline-flex;background:var(--bl2);border-radius:999px;padding:4px;gap:4px}
+.tabs button{border:0;background:none;border-radius:999px;padding:8px 18px;min-height:40px;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--bl);font-weight:700;box-shadow:0 2px 6px #0001}
+</style>
+<section id="welcome" aria-label="Вітання">
+ <div class="box">
+  <div class="logo"><b>Формул</b><i>айк</i></div>
+  <p class="greet">Наша соціальна мережа <b>ФормуЛайк</b> вітає користувачів! Вдалого спілкування і заробітку.</p>
+  <p>Оберіть аватарку свого профілю</p>
+  <div class="tabs" role="tablist"><button class="on" data-g="f">Жіночі</button><button data-g="m">Чоловічі</button></div>
+  <div class="avs" id="avs"></div>
+  <p><input class="nick" id="nick" placeholder="Ваш нікнейм" maxlength="24"></p>
+  <button class="btn g" id="enter" disabled>Увійти в ФормуЛайк</button>
+  <p style="color:var(--mut);font-size:14px;margin-top:14px">5 завдань · 12 питань · на кожне 3 спроби. Що раніше правильна відповідь — то більше підписників, лайків і гривень на картку.</p>
+ </div>
+</section>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:#ffffffee;backdrop-filter:blur(8px);border-bottom:2px solid var(--bl2)}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding-block:8px;flex-wrap:wrap}
+.me{display:flex;align-items:center;gap:10px;font-weight:700}
+.me svg{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 3px var(--gr2)}
+.stats{display:flex;gap:16px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.st{text-align:center;line-height:1.1}.st b{display:block;font-size:19px}.st span{font-size:13px;color:var(--mut)}
+.card{background:linear-gradient(120deg,var(--bl),#00acc1 60%,var(--gr));color:#fff;border-radius:12px;padding:6px 14px;min-width:150px;box-shadow:0 4px 12px #1e88e540}
+.card span{font-size:11px;opacity:.9;display:block}.card b{font-size:19px;white-space:nowrap}
+.bump{animation:bump .6s}@keyframes bump{40%{transform:scale(1.25);color:var(--gr)}}
+@media(max-width:600px){.stats{margin-left:0;gap:12px}.st b{font-size:16px}}
+.hero{background:linear-gradient(180deg,var(--bl2),#fff)}
+.hero p{max-width:760px;font-size:17px}
+.hero h1{font-size:clamp(30px,4.6vw,48px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips a{background:#fff;border:2px solid var(--ln);border-radius:999px;padding:6px 14px;text-decoration:none;color:var(--ink);font-size:15px}
+.chips a:hover{border-color:var(--bl)}
+</style>
+<header class="bar"><div class="wrap">
+ <div class="me"><span id="meAv"></span><span id="meName">Гість</span></div>
+ <div class="stats">
+  <div class="st"><b id="sSub">0</b><span>підписники</span></div>
+  <div class="st"><b id="sLike">0</b><span>лайки</span></div>
+  <div class="st"><b id="sPts">0</b><span>бали з 12</span></div>
+  <div class="card"><span>ФормуЛайк Pay ·· 4417</span><b id="sMoney">0 ₴</b></div>
+ </div>
+</div></header>
+
+<style>
+#hello{display:none;background:linear-gradient(120deg,var(--bl),#00acc1 55%,var(--gr));color:#fff}
+#hello .wrap{display:flex;gap:18px;align-items:center;padding-block:22px}
+#hello svg{width:74px;height:74px;flex:none;border-radius:50%;box-shadow:0 0 0 4px #ffffff66}
+#hello h2{font-size:clamp(22px,3.4vw,30px);margin:0 0 4px}#hello p{margin:2px 0;font-size:17px}
+@media(max-width:600px){#hello .wrap{flex-direction:column;text-align:center}}
+</style>
+<section id="hello"><div class="wrap"><span id="hAv"></span><div>
+ <h2 id="hTitle">Дякуємо, що увійшли!</h2>
+ <p><b>ФормуЛайк</b> — перша соціальна мережа, де знання, логіка й навички приносять заробіток.</p>
+ <p>Кожне правильно розв'язане завдання приносить лайки, підписників і гроші.</p>
+</div></div></section>
+
+
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.sw{border:2px solid var(--ln);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+.sw .shot{background:var(--bl2);padding:10px}
+.sw .shot svg{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 2px 8px #0002}
+.sw .tx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.sw .tx p{margin:0;font-size:15px;color:var(--mut)}
+.sw .tag{font-size:13px;color:var(--gr);font-weight:700}
+.sw a.go{margin-top:auto;font-weight:700;text-decoration:none}
+.sw.star{border-color:var(--gr);grid-column:span 2}
+@media(max-width:600px){.sw.star{grid-column:auto}}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<section class="band" id="soft"><div class="wrap"><article class="post"><div class="ph" data-a="0"></div>
+ <h2>Програмні засоби: що, для чого і де знайти</h2>
+ <p class="note">Зображення — схематичні скрини інтерфейсу кожної програми. Посилання ведуть на офіційні сайти.</p>
+ <div class="grid" id="softGrid"></div><div class="pf" data-a="0"></div>
+</article></div></section>
+
+<style>
+.task{border-top:4px solid var(--bl2)}
+.task:nth-of-type(odd){background:linear-gradient(180deg,#fff,var(--gr2) 140%)}
+.num{display:inline-block;background:var(--bl);color:#fff;border-radius:10px;padding:2px 10px;font-weight:700;margin-right:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.panel{background:#fff;border:2px solid var(--ln);border-radius:16px;padding:16px}
+.panel.bl{border-color:#bbdefb}.panel.gr{border-color:#bbf7d0}
+.panel h3{display:flex;gap:8px;align-items:center}
+.lbl{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--bl2);color:var(--bl)}
+.lbl.g{background:var(--gr2);color:var(--gr)}
+.xl{border-collapse:collapse;font-size:14px;width:100%}
+.xl th{background:#eef2f5;color:#556;font-weight:500;border:1px solid #cfd8dc;padding:3px 6px}
+.xl td{border:1px solid #dfe5e8;padding:3px 8px;text-align:right;white-space:nowrap}
+.xl td.h{background:#e8f5e9;font-weight:700;text-align:center}
+.fbar{display:flex;font:14px/1.4 ui-monospace,Consolas,monospace;border:1px solid #cfd8dc;border-bottom:0;background:#fafafa}
+.fbar span{padding:4px 8px;border-right:1px solid #cfd8dc;color:#556}.fbar code{padding:4px 8px}
+code{font-family:ui-monospace,Consolas,monospace;background:var(--bl2);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.ggb code{display:block;margin:4px 0;background:var(--gr2)}
+.fig{position:relative;height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.calc{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0}
+.calc label{font-size:14px;display:flex;flex-direction:column;gap:2px}
+.calc input{width:110px;padding:8px 10px;border:2px solid var(--ln);border-radius:10px;min-height:44px}
+.calc input[type=range]{width:220px;border:0;padding:0}
+.big{font-size:clamp(28px,4vw,40px);font-weight:800;color:var(--bl);line-height:1.1}
+.ok{color:var(--gr)}.bad{color:var(--red)}
+.qs{display:grid;gap:12px;margin-top:18px}
+.q{background:#fff;border:2px dashed #90caf9;border-radius:16px;padding:14px 16px}
+.q.done{border-style:solid;border-color:var(--gr);background:#f6fdf8}
+.q.fail{border-style:solid;border-color:#fca5a5;background:#fff7f7}
+.q p{margin:0 0 8px;font-weight:500}
+.q .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.q input[type=text]{width:150px;padding:8px 12px;border:2px solid var(--ln);border-radius:10px;min-height:44px}
+.q .tries{font-size:13px;color:var(--mut)}
+.q .fb{font-size:15px;margin-top:6px;min-height:1em}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{border:2px solid var(--ln);border-radius:10px;padding:8px 14px;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}
+.opts input{accent-color:var(--bl)}
+ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:3px 0}
+.xl td.sol{background:#c8e6c9;font-weight:700}
+.fx{display:grid;gap:6px;margin-top:10px}.fx div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px}.fx b{color:var(--gr)}
+.rb{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}.rb i{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--gr) var(--w),#eef2f5 0)}
+.fl{display:flex;flex-direction:column;font-size:14px;gap:2px;margin:6px 0}.fl input{padding:8px 12px;border:2px solid var(--ln);border-radius:10px;min-height:44px;font-family:ui-monospace,Consolas,monospace}
+#fc .calc input{width:96px}.ftab{max-height:220px;overflow-y:auto;margin-top:8px}
+#fout{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:10px 0}#fout div{background:var(--bl2);border-radius:12px;padding:8px 10px;font-size:13px}#fout b{display:block;font-size:20px;color:var(--bl)}
+@media(max-width:600px){#fout{grid-template-columns:minmax(0,1fr)}}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}@media(max-width:760px){.sc{grid-template-columns:minmax(0,1fr)}}
+.post{background:#fff;border:2px solid var(--ln);border-radius:22px;padding:clamp(16px,3vw,30px);box-shadow:0 8px 28px #1e88e514}
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:14px}.ph svg.pa{width:60px;height:60px;flex:none;border-radius:50%;box-shadow:0 0 0 3px var(--gr2)}
+.ph b{font-size:18px}.ph .vf{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-left:4px}.ph small{display:block;color:var(--mut);font-size:14px}
+.ph .fol{margin-left:auto;background:var(--bl2);color:var(--bl);border:0;border-radius:999px;padding:8px 16px;min-height:40px;font-weight:700;cursor:pointer}
+.ph .fol.on{background:var(--gr2);color:var(--gr)}
+.pf{display:flex;gap:10px;flex-wrap:wrap;border-top:2px solid var(--bl2);margin-top:18px;padding-top:12px}
+.pf button{background:none;border:2px solid var(--ln);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;display:flex;gap:6px;align-items:center;color:var(--ink)}
+.pf button.on{border-color:#f48fb1;color:#d81b60}.pf svg{width:18px;height:18px}
+</style>
+
+<section class="band task" id="t1"><div class="wrap"><article class="post"><div class="ph" data-a="1"></div>
+ <h2>Алгебра: коробка найбільшого об'єму</h2>
+ <p>З прямокутного аркуша картону <b>30 × 20 см</b> вирізають у кутах однакові квадрати зі стороною <b>x</b> см і загинають краї — виходить відкрита коробка. Об'єм: <code>V(x) = x·(30 − 2x)·(20 − 2x)</code>, де 0 &lt; x &lt; 10. Знайдіть, при якому x об'єм найбільший.</p>
+ <div class="cols">
+  <div class="panel bl">
+   <h3><span class="lbl">Електронні таблиці</span>Таблиця значень і підбір параметра</h3>
+   <div class="fbar"><span>D2</span><code>=A2*B2*C2</code></div>
+   <div class="scroll"><table class="xl" id="boxT"></table></div>
+   <ol class="steps">
+    <li>У A2:A10 — x від 1 до 9; у B2 <code>=30-2*A2</code>, у C2 <code>=20-2*A2</code>, у D2 <code>=A2*B2*C2</code>, протягніть вниз.</li>
+    <li>Найбільше значення: <code>=MAX(D2:D10)</code>.</li>
+    <li>Точніше: <b>Дані → Аналіз «що як» → Підбір параметра</b> (або надбудова «Пошук розв'язку»: максимізувати D2, змінюючи A2).</li>
+   </ol>
+  </div>
+  <div class="panel gr">
+   <h3><span class="lbl g">GeoGebra</span>Графік функції</h3>
+   <div class="ggb">Уведіть у рядок введення:<code>V(x)=x(30-2x)(20-2x)</code><code>Екстремум(V, 0, 10)</code></div>
+   <div class="calc"><label><span>x = <span id="bx">2.0</span> см</span><input type="range" id="bxr" min="0.5" max="9.5" step="0.1" value="2"></label><div><span class="note">V(x) =</span><div class="big" id="bv"></div></div></div>
+   <div class="fig"><svg id="boxP"></svg></div>
+   <a href="https://www.geogebra.org/graphing">Відкрити GeoGebra ↗</a>
+  </div>
+ </div>
+ <div class="qs" id="q1"></div><div class="pf" data-a="1"></div>
+</article></div></section>
+
+<section class="band task" id="t2"><div class="wrap"><article class="post"><div class="ph" data-a="2"></div>
+ <h2>Економіка: оптимізація швейного цеху</h2>
+ <p>Цех має пошити <b>щонайменше 30 суконь</b> трьох фасонів. На складі <b>90 м</b> тканини, у цеху <b>4 швачки</b> по 40 год на тиждень — разом <b>160 людино-годин</b>. Ми вже знайшли найвигідніший план за допомогою «Пошуку розв'язку». Розгляньте розрахунок і порівняйте з ним інші плани.</p>
+ <div class="cols">
+  <div class="panel bl">
+   <h3><span class="lbl">Електронні таблиці</span>Розрахунок виконано</h3>
+   <div class="scroll"><table class="xl">
+    <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>
+    <tr><th>1</th><td class="h">Фасон</td><td class="h">Тканина, м</td><td class="h">Час, год</td><td class="h">Прибуток, ₴</td><td class="h">Кількість</td></tr>
+    <tr><th>2</th><td>«Класика»</td><td>2</td><td>4</td><td>400</td><td class="sol">0</td></tr>
+    <tr><th>3</th><td>«Літня»</td><td>1,5</td><td>2</td><td>250</td><td class="sol">20</td></tr>
+    <tr><th>4</th><td>«Вечірня»</td><td>3</td><td>6</td><td>700</td><td class="sol">20</td></tr>
+    <tr><th>5</th><td>Разом</td><td>90</td><td>160</td><td>19 000</td><td>40</td></tr>
+    <tr><th>6</th><td>Обмеження</td><td>≤ 90</td><td>≤ 160</td><td>→ max</td><td>≥ 30</td></tr>
+   </table></div>
+   <div class="fx">
+    <div><code>B5 =SUMPRODUCT(B2:B4;$E$2:$E$4)</code><span>= 2·0 + 1,5·20 + 3·20 = <b>90 м</b></span></div>
+    <div><code>C5 =SUMPRODUCT(C2:C4;$E$2:$E$4)</code><span>= 4·0 + 2·20 + 6·20 = <b>160 год</b></span></div>
+    <div><code>D5 =SUMPRODUCT(D2:D4;$E$2:$E$4)</code><span>= 400·0 + 250·20 + 700·20 = <b>19 000 ₴</b></span></div>
+    <div><code>E5 =SUM(E2:E4)</code><span>= 0 + 20 + 20 = <b>40 суконь</b></span></div>
+   </div>
+   <p class="note">SUMPRODUCT — сума добутків витрат на кількість.</p>
+  </div>
+  <div class="panel gr">
+   <h3><span class="lbl g">Пошук розв'язку</span>Як отримано план</h3>
+   <ol class="steps">
+    <li><b>Дані → Пошук розв'язку</b> (Solver).</li>
+    <li>Цільова клітинка <b>D5 → максимум</b>; змінні клітинки <b>E2:E4</b>.</li>
+    <li>Обмеження: B5 ≤ 90; C5 ≤ 160; E5 ≥ 30; E2:E4 — цілі, ≥ 0.</li>
+    <li>Метод — «Симплекс-метод», натиснути «Знайти розв'язок».</li>
+   </ol>
+   <div class="note" style="margin-top:10px">Результат: використано всі ресурси</div>
+   <div class="rb"><span>Тканина</span><i style="--w:100%"></i><b>90 / 90 м</b></div>
+   <div class="rb"><span>Час</span><i style="--w:100%"></i><b>160 / 160 год</b></div>
+   <div class="rb"><span>Сукні</span><i style="--w:100%"></i><b>40 (≥ 30)</b></div>
+   <div class="note" style="margin-top:8px">Найбільший прибуток:</div><div class="big">19 000 ₴</div>
+   <p class="note">Порада для питань: порахуйте прибуток іншого плану так само, як у D5, і порівняйте з 19 000 ₴.</p>
+  </div>
+ </div>
+ <div class="panel gr" style="margin-top:18px" id="sewCalc">
+  <h3><span class="lbl g">Калькулятор плану</span>Виставте кількість суконь — підрахунок одразу</h3>
+  <div class="sc">
+   <div>
+    <div class="calc"><label>«Класика»<input type="number" id="sa" min="0" value="0"></label><label>«Літня»<input type="number" id="sb" min="0" value="20"></label><label>«Вечірня»<input type="number" id="sc" min="0" value="20"></label></div>
+    <div class="fx" id="sfx"></div>
+   </div>
+   <div id="sres"></div>
+  </div>
+ </div>
+ <div class="qs" id="q2"></div><div class="pf" data-a="2"></div>
+</article></div></section>
+
+<section class="band task" id="t3"><div class="wrap"><article class="post"><div class="ph" data-a="3"></div>
+ <h2>Фінанси: депозит у банку</h2>
+ <p>Ви поклали на депозит <b>20 000 ₴</b> під <b>14 % річних</b> зі щорічною капіталізацією: відсотки додаються до вкладу щороку. Сума через n років: <code>S = 20000·(1 + 0,14)ⁿ</code>.</p>
+ <div class="cols">
+  <div class="panel bl">
+   <h3><span class="lbl">Електронні таблиці</span>Нарощення вкладу</h3>
+   <div class="fbar"><span>B3</span><code>=B2*(1+$E$1)</code></div>
+   <div class="scroll"><table class="xl" id="depT"></table></div>
+   <ol class="steps">
+    <li>У E1 — ставка 14 %, у B2 — 20000; формулу з B3 протягніть вниз.</li>
+    <li>Фінансова функція: <code>=FV(14%;3;0;-20000)</code>.</li>
+   </ol>
+  </div>
+  <div class="panel gr">
+   <h3><span class="lbl g">Фінансовий калькулятор</span>Змінюйте параметри</h3>
+   <div class="calc"><label>Внесок, ₴<input type="number" id="d0" value="20000"></label><label>Ставка, %<input type="number" id="dr" value="14"></label><label>Років<input type="number" id="dn" value="3" min="1" max="30"></label></div>
+   <div class="note">Сума на рахунку:</div><div class="big" id="dres"></div>
+   <div class="fig" style="height:200px"><svg id="depP"></svg></div>
+  </div>
+ </div>
+ <div class="qs" id="q3"></div><div class="pf" data-a="3"></div>
+</article></div></section>
+
+<section class="band task" id="t4"><div class="wrap"><article class="post"><div class="ph" data-a="4"></div>
+ <h2>Фізика: політ м'яча</h2>
+ <p>М'яч підкидають вертикально вгору з висоти <b>1,5 м</b> зі швидкістю <b>20 м/с</b>. Висота змінюється за законом <code>h(t) = 1,5 + 20t − 4,9t²</code> (g ≈ 9,8 м/с²). Знайдіть найбільшу висоту і час падіння на землю.</p>
+ <div class="cols">
+  <div class="panel gr">
+   <h3><span class="lbl g">GeoGebra</span>Графік h(t)</h3>
+   <div class="ggb"><code>h(x)=1.5+20x-4.9x^2</code><code>Екстремум(h)</code><code>Корінь(h)</code></div>
+   <div class="calc"><label><span>t = <span id="pt">1.0</span> с</span><input type="range" id="ptr" min="0" max="4.15" step="0.05" value="1"></label><div><span class="note">h(t) =</span><div class="big" id="ph"></div></div></div>
+   <div class="fig"><svg id="phP"></svg></div>
+   <a href="https://www.geogebra.org/graphing">Відкрити GeoGebra ↗</a>
+  </div>
+  <div class="panel bl" id="fc">
+   <h3><span class="lbl">Калькулятор формул</span>Свої числа і формула</h3>
+   <div class="calc">
+    <label>h0, м<input type="text" inputmode="decimal" id="fh0" value="1,5"></label>
+    <label>v0, м/с<input type="text" inputmode="decimal" id="fv0" value="20"></label>
+    <label>g, м/с²<input type="text" inputmode="decimal" id="fg" value="9,8"></label>
+   </div>
+   <label class="fl">Формула від t<input type="text" id="ff" value="h0 + v0*t - g*t^2/2" spellcheck="false" autocomplete="off"></label>
+   <div class="calc">
+    <label>t від<input type="text" inputmode="decimal" id="ft0" value="0"></label>
+    <label>t до<input type="text" inputmode="decimal" id="ft1" value="4,5"></label>
+    <label>крок<input type="text" inputmode="decimal" id="fst" value="0,1"></label>
+    <label>Обчислити при t =<input type="text" inputmode="decimal" id="ftx" value="1"></label>
+   </div>
+   <p class="note" style="margin:0">Можна писати: + − * / ^ ( ), sqrt(), числа з комою. Результат оновлюється одразу.</p>
+   <div id="fout"></div>
+   <div class="fig" style="height:170px"><svg id="fP"></svg></div>
+   <div class="scroll ftab"><table class="xl" id="fT"></table></div>
+  </div>
+ </div>
+ <div class="panel bl" style="margin-top:18px">
+  <h3><span class="lbl">Електронні таблиці</span>Табулювання з кроком 0,1 с</h3>
+  <div class="fbar"><span>B2</span><code>=1,5+20*A2-4,9*A2^2</code></div>
+  <ol class="steps">
+   <li>У A2 — 0, у A3 <code>=A2+0,1</code>, протягніть до 4,5.</li>
+   <li>Найбільша висота: <code>=MAX(B2:B47)</code>.</li>
+   <li>Момент падіння — де B змінює знак; уточніть підбором параметра: B = 0, змінюючи A.</li>
+   <li>Побудуйте точкову діаграму з гладкими лініями.</li>
+  </ol>
+ </div>
+ <div class="qs" id="q4"></div><div class="pf" data-a="4"></div>
+</article></div></section>
+
+<style>
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
+.ch{position:relative;height:280px}.ch svg{position:absolute;inset:0;width:100%;height:100%}.hv{cursor:pointer}.tip{position:absolute;display:none;background:#14212e;color:#fff;font-size:13px;padding:4px 10px;border-radius:8px;pointer-events:none;white-space:nowrap}
+.who{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 18px}
+.who div{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid var(--ln);border-radius:16px;padding:8px 14px}
+.who svg{width:52px;height:52px}
+.xl.d td:first-child{text-align:left}
+</style>
+<section class="band task" id="t5"><div class="wrap"><article class="post"><div class="ph" data-a="5"></div>
+ <h2>Медіа-аналітика: Жанет проти Федора</h2>
+ <p>Двоє блогерів ФормуЛайку змагаються за аудиторію. Жанет знімає науково-популярні відео, Федір — огляди гаджетів. Проаналізуйте пов'язані діаграми за січень–червень: перегляди, лайки, дохід від реклами. Дані вигадані для задачі.</p>
+ <div class="who"><div><span id="avJ"></span><b>Жанет</b></div><div><span id="avF"></span><b>Федір</b></div></div>
+ <div class="panel bl" style="margin-bottom:18px">
+  <h3><span class="lbl">Електронні таблиці</span>Вихідні дані</h3>
+  <div class="scroll"><table class="xl d" id="blogT"></table></div>
+  <ol class="steps">
+   <li>Відсотки: <code>=(B7-C7)/C7</code> у форматі «%» — на скільки відсотків одне число більше за інше.</li>
+   <li>Лінія тренда: клацніть ряд діаграми → <b>Додати лінію тренда → Лінійна</b>, прогноз вперед на 1 період, «Показувати рівняння».</li>
+   <li>Прогноз формулою: <code>=FORECAST.LINEAR(7;B2:B7;A2:A7)</code> або <code>=TREND(B2:B7;A2:A7;7)</code>.</li>
+  </ol>
+ </div>
+ <div class="duo">
+  <div class="panel"><h3>Перегляди, тис. (лінійна + тренд)</h3>
+   <label class="note"><input type="checkbox" id="trOn" checked> показати лінію тренда Жанет з прогнозом на липень</label>
+   <div class="ch" id="c1"></div></div>
+  <div class="panel"><h3>Лайки, тис. (стовпчикова)</h3><div class="ch" id="c2"></div></div>
+  <div class="panel"><h3>Дохід від реклами, ₴ (діаграма з областями)</h3><div class="ch" id="c3"></div></div>
+  <div class="panel"><h3>Частка лайків у червні (кільцева)</h3><div class="ch" id="c4"></div></div>
+ </div>
+ <p class="note" id="chNote"></p>
+ <div class="qs" id="q5"></div><div class="pf" data-a="5"></div>
+</article></div></section>
+
+<style>
+#final{background:linear-gradient(135deg,var(--bl2),var(--gr2))}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.res .bigav svg{width:140px;height:140px;border-radius:50%;box-shadow:0 0 0 6px #fff}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:12px}
+.nums div{background:#fff;border-radius:16px;padding:14px}
+.nums b{display:block;font-size:clamp(26px,4vw,36px);color:var(--bl)}
+.nums div:nth-child(even) b{color:var(--gr)}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;z-index:60;transition:transform .3s;max-width:90vw}
+.toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+<section class="band" id="final"><div class="wrap">
+ <h2>Ваш підсумок у ФормуЛайку</h2>
+ <div class="res"><div class="bigav" id="fAv"></div>
+  <div><p id="fText" style="font-size:19px;margin:0"></p>
+   <div class="nums"><div><b id="fSub">0</b>підписників</div><div><b id="fLike">0</b>лайків</div><div><b id="fMoney">0 ₴</b>заробили</div><div><b id="fPts">0</b>балів з 12</div></div>
+   <p class="note">Нарахування за правильну відповідь: 1-а спроба — 1 бал, +1000 підписників, +500 лайків, +300 ₴; 2-а — 0,75 бала, +500, +250, +150 ₴; 3-я — 0,5 бала, +200, +100, +50 ₴.</p>
+   <button class="btn" id="again">Почати знову</button>
+  </div></div>
+</div></section>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(n,d=0)=>n.toLocaleString('uk-UA',{minimumFractionDigits:d,maximumFractionDigits:d});
+let uid=0;
+/* ---------- avatars ---------- */
+const AV={
+ f:[{bg:['#90caf9','#a5d6a7'],sk:'#f5cba7',hr:'#5d3a1a',st:'long',sh:'#1e88e5'},
+    {bg:['#b2ebf2','#c8e6c9'],sk:'#e0ac69',hr:'#1b1b1b',st:'bun',sh:'#16a34a'},
+    {bg:['#bbdefb','#dcedc8'],sk:'#ffdbb4',hr:'#e6a93b',st:'long',sh:'#0097a7'},
+    {bg:['#c5cae9','#b2dfdb'],sk:'#8d5524',hr:'#2b1a10',st:'curly',sh:'#43a047'},
+    {bg:['#bbdefb','#fff59d'],sk:'#f8d1b0',hr:'#6d3d1c',st:'long',sh:'#fafafa',vy:'#c62828',vin:1},
+    {bg:['#b3e5fc','#c8e6c9'],sk:'#ffdbb4',hr:'#d9a441',st:'long',sh:'#fafafa',vy:'#1565c0',vin:1}],
+ m:[{bg:['#90caf9','#a5d6a7'],sk:'#f5cba7',hr:'#3e2723',st:'short',sh:'#16a34a'},
+    {bg:['#b2ebf2','#bbdefb'],sk:'#e0ac69',hr:'#111',st:'quiff',sh:'#1e88e5'},
+    {bg:['#dcedc8','#b3e5fc'],sk:'#ffdbb4',hr:'#c28a2c',st:'short',sh:'#00897b'},
+    {bg:['#c8e6c9','#c5cae9'],sk:'#8d5524',hr:'#1b1b1b',st:'curly',sh:'#1565c0'},
+    {bg:['#bbdefb','#fff59d'],sk:'#f5cba7',hr:'#4e342e',st:'quiff',sh:'#fafafa',vy:'#c62828'},
+    {bg:['#b3e5fc','#dcedc8'],sk:'#ffdbb4',hr:'#b8862f',st:'short',sh:'#fafafa',vy:'#1b1b1b'}]};
+const RIB=['#c62828','#f9a825','#1565c0','#2e7d32','#ad1457'].map((c,k)=>`<path d="M${24+k*1.5} 44 L${16+k*3} 100" stroke="${c}" stroke-width="3"/><path d="M${76-k*1.5} 44 L${84-k*3} 100" stroke="${c}" stroke-width="3"/>`).join('');
+const VIN=(()=>{const P=[[29,36],[33,29],[39,24],[46,21.5],[54,21.5],[61,24],[67,29],[71,36]],C=['#d32f2f','#fbc02d','#1976d2','#d32f2f','#f06292','#fbc02d','#1976d2','#d32f2f'];
+ return P.map((p,k)=>k<7?`<ellipse cx="${(p[0]+P[k+1][0])/2}" cy="${(p[1]+P[k+1][1])/2-2.5}" rx="3" ry="1.6" fill="#388e3c" transform="rotate(${-40+k*13} ${(p[0]+P[k+1][0])/2} ${(p[1]+P[k+1][1])/2-2.5})"/>`:'').join('')+P.map((p,k)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${k%3===0?4.6:3.8}" fill="${C[k]}"/><circle cx="${p[0]}" cy="${p[1]}" r="1.4" fill="#fff59d"/>`).join('')})();
+const VY=c=>{let z='';for(let k=0;k<9;k++){const x=32+k*4.5;z+=`<path d="M${x} 80l2.25-2.6 2.25 2.6-2.25 2.6z" fill="${c}"/>`}
+ let v='';for(let y=84;y<100;y+=5)v+=`<path d="M50 ${y}l2.6 2.4-2.6 2.4-2.6-2.4z" fill="${c}"/><circle cx="50" cy="${y+2.4}" r=".8" fill="#fbc02d"/>`;
+ return `<path d="M30 80Q50 76 70 80" fill="none" stroke="${c}" stroke-width=".8"/>${z}${v}<path d="M18 96l6-3 6 3-6 3z M70 96l6-3 6 3-6 3z" fill="${c}"/>`};
+function av(o,f){const i='a'+(uid++);let back='',top='';
+ if(o.st==='long')back=`<path d="M27 50Q25 20 50 20Q75 20 73 50L76 84Q50 92 24 84Z" fill="${o.hr}"/>`;
+ if(o.st==='curly')back=`<g fill="${o.hr}">${[[30,32],[40,24],[52,21],[63,25],[71,34],[74,46],[27,45],[29,58],[72,58]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${f?9:7.5}"/>`).join('')}</g>`;
+ if(o.st==='bun')top=`<circle cx="50" cy="17" r="9" fill="${o.hr}"/><path d="M31 46Q30 24 50 24Q70 24 69 46Q63 32 50 33Q38 33 31 46Z" fill="${o.hr}"/>`;
+ if(o.st==='long')top=`<path d="M31 47Q30 24 50 24Q70 24 69 47Q64 33 52 32Q44 38 31 47Z" fill="${o.hr}"/>`;
+ if(o.st==='short')top=`<path d="M32 43Q31 24 50 24Q69 24 68 43Q66 32 50 32Q36 32 32 43Z" fill="${o.hr}"/>`;
+ if(o.st==='quiff')top=`<path d="M32 43Q30 26 44 22Q58 14 68 26Q70 32 68 43Q64 31 50 31Q38 31 32 43Z" fill="${o.hr}"/>`;
+ return `<svg viewBox="0 0 100 100" role="img" aria-label="аватарка"><defs><linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${o.bg[0]}"/><stop offset="1" stop-color="${o.bg[1]}"/></linearGradient><clipPath id="${i}c"><circle cx="50" cy="50" r="50"/></clipPath></defs>
+ <g clip-path="url(#${i}c)"><rect width="100" height="100" fill="url(#${i})"/>${o.vin?RIB:''}${back}
+ <path d="M14 104Q16 74 50 72Q84 74 86 104Z" fill="${o.sh}"/><path d="M40 72Q50 82 60 72" fill="none" stroke="#fff6" stroke-width="2"/>
+ <rect x="43" y="60" width="14" height="14" rx="6" fill="${o.sk}"/>${o.vy?VY(o.vy):''}
+ <ellipse cx="50" cy="47" rx="18" ry="21" fill="${o.sk}"/>
+ <ellipse cx="31.5" cy="49" rx="3" ry="4.5" fill="${o.sk}"/><ellipse cx="68.5" cy="49" rx="3" ry="4.5" fill="${o.sk}"/>
+ ${top}${o.vin?VIN:''}
+ <circle cx="43" cy="48" r="2" fill="#222"/><circle cx="57" cy="48" r="2" fill="#222"/>
+ <path d="M40 42.5Q43 40.5 46 42.5M54 42.5Q57 40.5 60 42.5" fill="none" stroke="${o.hr}" stroke-width="1.6" stroke-linecap="round"/>
+ ${f?'<circle cx="39" cy="55" r="3" fill="#f48fb1" opacity=".45"/><circle cx="61" cy="55" r="3" fill="#f48fb1" opacity=".45"/><circle cx="31.5" cy="55" r="1.6" fill="#ffd54f"/><circle cx="68.5" cy="55" r="1.6" fill="#ffd54f"/>':''}
+ <path d="M44 56Q50 61.5 56 56" fill="none" stroke="#b5544c" stroke-width="2" stroke-linecap="round"/></g></svg>`}
+let gender='f',pick=null;
+function drawAvs(){$('avs').innerHTML=AV[gender].map((o,k)=>`<button data-k="${k}" aria-label="Аватарка ${k+1}" class="${pick&&pick.g===gender&&pick.k===k?'on':''}">${av(o,gender==='f')}</button>`).join('')}
+drawAvs();
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));gender=b.dataset.g;drawAvs()});
+$('avs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick={g:gender,k:+b.dataset.k};drawAvs();$('enter').disabled=false};
+const myAv=()=>av(AV[pick.g][pick.k],pick.g==='f');
+$('enter').onclick=()=>{const n=$('nick').value.trim()||'Новий автор';$('meName').textContent=n;$('meAv').innerHTML=myAv();$('fAv').innerHTML=myAv();$('welcome').style.display='none';$('hello').style.display='block';$('hAv').innerHTML=myAv();$('hTitle').textContent=`Дякуємо, що увійшли, ${n}!`;window.scrollTo(0,0);toast('Дякуємо, що увійшли в ФормуЛайк!');upd()};
+$('avJ').innerHTML=av(AV.f[2],true);$('avF').innerHTML=av(AV.m[1],false);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3200)}
+
+/* ---------- software ---------- */
+function shot(k){const w=(inner,title,col)=>`<svg viewBox="0 0 240 140"><rect width="240" height="140" fill="#fff"/><rect width="240" height="18" fill="${col}"/><circle cx="9" cy="9" r="3" fill="#fff9"/><circle cx="18" cy="9" r="3" fill="#fff9"/><text x="30" y="13" font-size="9" fill="#fff" font-family="Rubik,sans-serif">${title}</text>${inner}</svg>`;
+ const grid=(c)=>{let s='';for(let r=0;r<7;r++)for(let q=0;q<5;q++)s+=`<rect x="${4+q*26}" y="${28+r*14}" width="26" height="14" fill="${r===0?c+'33':'#fff'}" stroke="#d6dde2" stroke-width=".6"/>`;return s+`<rect x="4" y="21" width="130" height="6" fill="#eef2f5"/>`};
+ const bars=(c)=>[30,48,40,62,74].map((h,i)=>`<rect x="${146+i*17}" y="${126-h}" width="11" height="${h}" rx="2" fill="${c}"/>`).join('')+`<polyline points="151,${126-34} 168,${126-50} 185,${126-46} 202,${126-66} 219,${126-80}" fill="none" stroke="#f59e0b" stroke-width="2"/>`;
+ const par=(c,x0)=>{let p='';for(let x=0;x<=100;x+=4){const t=(x-50)/50;p+=`${x0+x},${120-90*(1-t*t)} `}return `<polyline points="${p}" fill="none" stroke="${c}" stroke-width="2.5"/>`};
+ const axes=(x0)=>`<line x1="${x0}" y1="120" x2="234" y2="120" stroke="#999"/><line x1="${x0+20}" y1="24" x2="${x0+20}" y2="134" stroke="#999"/>`;
+ const code=(lines,c)=>lines.map((l,i)=>`<text x="12" y="${40+i*15}" font-size="9" font-family="monospace" fill="${i%2?c:'#334'}">${l}</text>`).join('');
+ switch(k){
+  case'excel':return w(grid('#21a366')+bars('#21a366'),'Excel — Книга1','#107c41');
+  case'gs':return w(grid('#0f9d58')+bars('#34a853'),'Google Таблиці','#0f9d58');
+  case'calc':return w(grid('#18a303')+bars('#1e88e5'),'LibreOffice Calc','#18a303');
+  case'ggb':return w(`<rect x="0" y="18" width="80" height="122" fill="#f5f7fa"/><text x="8" y="36" font-size="8" fill="#334">f(x)=−x²+6x−5</text><text x="8" y="52" font-size="8" fill="#334">A=Екстремум(f)</text><text x="8" y="68" font-size="8" fill="#6557d2">A=(3, 4)</text><rect x="6" y="80" width="68" height="12" rx="6" fill="#e3e0fb"/>`+axes(84)+par('#6557d2',114)+`<circle cx="164" cy="30" r="4" fill="#6557d2"/>`,'GeoGebra Класичний','#6557d2');
+  case'desmos':return w(`<rect x="0" y="18" width="72" height="122" fill="#f7f7f7"/><rect x="4" y="24" width="64" height="16" fill="#fff" stroke="#ddd"/><text x="8" y="35" font-size="8">y=1.5+20x−4.9x²</text>`+axes(76)+par('#2d70b3',110),'Desmos Graphing','#2f2f2f');
+  case'wolf':return w(`<rect x="20" y="32" width="200" height="22" rx="11" fill="#fff" stroke="#dd1100"/><text x="32" y="47" font-size="9">maximize -x^2+6x-5</text><text x="20" y="74" font-size="9" fill="#dd1100">Global maximum:</text><text x="20" y="92" font-size="10">max = 4 at x = 3</text>`+`<polyline points="120,128 150,104 180,100 210,118" fill="none" stroke="#dd1100" stroke-width="2"/>`,'WolframAlpha','#dd1100');
+  case'smath':return w(code(['f(x) := −x²+6·x−5','d/dx f(x) = 0','x := 3','f(x) = 4'],'#1565c0'),'SMath Studio','#1565c0');
+  case'py':return w(code(['import numpy as np','x = np.arange(0,6,.01)','y = -x**2+6*x-5','print(x[y.argmax()])','3.0'],'#e65100'),'Google Colab · Python','#f9ab00');
+  case'mat':return w(code(['>> x = 0:0.01:6;','>> y = -x.^2+6*x-5;','>> plot(x,y)'],'#d9480f')+axes(130).replace('x1="130"','x1="140"')+par('#0072bd',134),'MATLAB','#d9480f');}}
+const SOFT=[
+ ['ggb','GeoGebra','Безкоштовна динамічна математика: графіки, геометрія, 3D, CAS, таблиці. Будує графік функції, знаходить екстремуми й корені однією командою.','Алгебра, геометрія, фізика','https://www.geogebra.org/',1],
+ ['excel','Microsoft Excel','Електронні таблиці з формулами, діаграмами, лініями тренда, підбором параметра і надбудовою «Пошук розв’язку».','Аналіз даних, фінанси, оптимізація','https://www.microsoft.com/uk-ua/microsoft-365/excel'],
+ ['gs','Google Таблиці','Онлайн-таблиці для спільної роботи класу: ті самі формули, діаграми, лінія тренда, доступ з телефону.','Аналіз даних, спільні проєкти','https://workspace.google.com/intl/uk/products/sheets/'],
+ ['calc','LibreOffice Calc','Вільний безкоштовний аналог Excel: формули, діаграми, «Підбір цілі» та «Розв’язувач».','Шкільні обчислення, фінанси','https://www.libreoffice.org/discover/calc/'],
+ ['desmos','Desmos','Онлайн-графічний калькулятор: повзунки, таблиці, регресія за точками.','Графіки функцій, моделі','https://www.desmos.com/calculator'],
+ ['wolf','WolframAlpha','Обчислювальна система знань: розв’язує рівняння, знаходить максимуми, рахує статистику за запитом англійською.','Складні обчислення','https://www.wolframalpha.com/'],
+ ['smath','SMath Studio','Математичний редактор у стилі MathCAD: формули пишуться як у зошиті, з одиницями вимірювання.','Інженерні та фізичні розрахунки','https://smath.com/'],
+ ['py','Python у Google Colab','Програмування в браузері: бібліотеки NumPy, pandas, matplotlib для аналізу великих даних.','Аналіз даних, моделювання','https://colab.research.google.com/'],
+ ['mat','MATLAB','Професійний пакет для інженерних і наукових обчислень, моделювання систем.','Інженерія, наука','https://www.mathworks.com/products/matlab.html']];
+$('softGrid').innerHTML=SOFT.map(s=>`<article class="sw${s[5]?' star':''}"><div class="shot">${shot(s[0])}</div><div class="tx"><h3>${s[1]}</h3><span class="tag">${s[3]}</span><p>${s[2]}</p><a class="go" href="${s[4]}">${new URL(s[4]).hostname} ↗</a></div></article>`).join('');
+
+/* ---------- plots ---------- */
+function plot(svg,f,x0,x1,y0,y1,mx,lab){const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const L=46,B=26,T=10,R=12;
+ const X=x=>L+(x-x0)/(x1-x0)*(W-L-R),Y=y=>H-B-(y-y0)/(y1-y0)*(H-B-T);let p='';for(let i=0;i<=200;i++){const x=x0+(x1-x0)*i/200;p+=`${X(x).toFixed(1)},${Y(Math.max(y0,f(x))).toFixed(1)} `}
+ let g='';for(let k=0;k<=4;k++){const yv=y0+(y1-y0)*k/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="#e6edf3"/><text x="${L-6}" y="${Y(yv)+4}" text-anchor="end" font-size="11" fill="#5b6b7b">${fmt(yv)}</text>`}
+ for(let k=0;k<=5;k++){const xv=x0+(x1-x0)*k/5;g+=`<text x="${X(xv)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#5b6b7b">${fmt(xv,1)}</text>`}
+ const m=svg._m;svg.innerHTML=g+`<polyline points="${p}" fill="none" stroke="#1e88e5" stroke-width="3"/><line x1="${X(m)}" x2="${X(m)}" y1="${Y(f(m))}" y2="${H-B}" stroke="#16a34a" stroke-dasharray="4 3"/><circle cx="${X(m)}" cy="${Y(f(m))}" r="6" fill="#16a34a" stroke="#fff" stroke-width="2"/><text x="${W-R}" y="${T+12}" text-anchor="end" font-size="12" fill="#5b6b7b">${lab}</text>`};
+ svg._m=mx;svg._draw=draw;new ResizeObserver(draw).observe(svg);draw()}
+/* task 1 */
+const V=x=>x*(30-2*x)*(20-2*x);
+let rows='<tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>1</th><td class="h">x, см</td><td class="h">30−2x</td><td class="h">20−2x</td><td class="h">V, см³</td></tr>';
+for(let x=1;x<=9;x++)rows+=`<tr><th>${x+1}</th><td>${x}</td><td>${30-2*x}</td><td>${20-2*x}</td><td>${fmt(V(x))}</td></tr>`;
+$('boxT').innerHTML=rows;
+const bsv=$('boxP');plot(bsv,V,0,10,0,1200,4,'V(x), см³ · x, см');
+$('bxr').oninput=e=>{const x=+e.target.value;$('bx').textContent=x.toFixed(1);$('bv').textContent=fmt(V(x),1)+' см³';bsv._m=x;bsv._draw()};$('bxr').oninput({target:$('bxr')});
+/* task 2 */
+
+/* task 3 */
+let dr='<tr><th></th><th>A</th><th>B</th></tr><tr><th>1</th><td class="h">Рік</td><td class="h">Сума, ₴</td></tr>';
+for(let n=0;n<=7;n++){const s=20000*1.14**n;dr+=`<tr><th>${n+2}</th><td>${n}</td><td>${fmt(s,2)}</td></tr>`}$('depT').innerHTML=dr;
+function dep(){const s0=+$('d0').value||0,r=(+$('dr').value||0)/100,n=Math.min(30,Math.max(1,Math.round(+$('dn').value||1)));$('dres').textContent=fmt(s0*(1+r)**n,2)+' ₴';
+ const s=$('depP'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const mx=s0*(1+r)**n||1,bw=(W-20)/(n+1);
+ s.innerHTML=Array.from({length:n+1},(_,k)=>{const v=s0*(1+r)**k,h=(H-24)*v/mx;return `<rect x="${10+k*bw+bw*.15}" y="${H-18-h}" width="${bw*.7}" height="${h}" rx="4" fill="${k===n?'#16a34a':'#90caf9'}"/>${n<=12||k%2===0?`<text x="${10+k*bw+bw/2}" y="${H-4}" font-size="11" text-anchor="middle" fill="#5b6b7b">${k}</text>`:''}`}).join('')}
+['d0','dr','dn'].forEach(i=>$(i).oninput=dep);new ResizeObserver(dep).observe($('depP'));dep();
+/* task 4 */
+const hF=t=>1.5+20*t-4.9*t*t;const psv=$('phP');plot(psv,hF,0,4.5,0,25,1,'h(t), м · t, с');
+$('ptr').oninput=e=>{const t=+e.target.value;$('pt').textContent=t.toFixed(2);$('ph').textContent=fmt(Math.max(0,hF(t)),2)+' м';psv._m=t;psv._draw()};$('ptr').oninput({target:$('ptr')});
+
+/* ---------- task 5 data ---------- */
+const M=['Січ','Лют','Бер','Кві','Тра','Чер'];
+const D={jv:[12,15,19,22,27,30],fv:[18,19,21,20,23,24],jl:[1.2,1.6,2.1,2.4,3.0,3.3],fl:[1.5,1.6,1.7,1.7,1.9,2.0],ja:[2000,2600,3300,3900,4700,5300],fa:[3000,3100,3400,3300,3700,3900]};
+let bt='<tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr><tr><th>1</th><td class="h">Місяць</td><td class="h">Перегляди Ж, тис.</td><td class="h">Перегляди Ф, тис.</td><td class="h">Лайки Ж, тис.</td><td class="h">Лайки Ф, тис.</td><td class="h">Реклама Ж, ₴</td><td class="h">Реклама Ф, ₴</td></tr>';
+M.forEach((m,i)=>bt+=`<tr><th>${i+2}</th><td>${i+1} (${m})</td><td>${D.jv[i]}</td><td>${D.fv[i]}</td><td>${fmt(D.jl[i],1)}</td><td>${fmt(D.fl[i],1)}</td><td>${fmt(D.ja[i])}</td><td>${fmt(D.fa[i])}</td></tr>`);$('blogT').innerHTML=bt;
+const xs=[1,2,3,4,5,6],mxv=3.5,my=D.jv.reduce((a,b)=>a+b)/6,sl=xs.reduce((s,x,i)=>s+(x-mxv)*(D.jv[i]-my),0)/17.5,ic=my-sl*mxv;
+$('chNote').textContent=`Рівняння лінії тренда переглядів Жанет: y = ${fmt(sl,4)}x + ${fmt(ic,4)}, де x — номер місяця.`;
+const BL='#1e88e5',GR='#16a34a',OR='#f59e0b';
+function chart(el,kind,labels,ser,unit){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');el.appendChild(svg);const tip=document.createElement('div');tip.className='tip';el.appendChild(tip);
+ const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const leg=ser.filter(z=>!z.hide).map((z,i)=>`<g transform="translate(${10+i*Math.min(150,W/3)},14)"><rect width="14" height="10" y="-9" rx="3" fill="${z.c}"/><text x="19" font-size="12" fill="#14212e">${z.n}</text></g>`).join('');
+  if(kind==='donut'){const tot=ser[0].d.reduce((a,b)=>a+b),cx=W/2,cy=H/2+10,r=Math.min(W,H-30)/2-8;let a0=-Math.PI/2,o='';
+   ser[0].d.forEach((v,i)=>{const a1=a0+v/tot*2*Math.PI,lg=a1-a0>Math.PI?1:0,p=(a,rr)=>`${cx+rr*Math.cos(a)},${cy+rr*Math.sin(a)}`;
+    o+=`<path d="M${p(a0,r)}A${r},${r} 0 ${lg} 1 ${p(a1,r)}L${p(a1,r*.58)}A${r*.58},${r*.58} 0 ${lg} 0 ${p(a0,r*.58)}Z" fill="${ser[0].c[i]}"/>`;
+    const am=(a0+a1)/2;o+=`<text x="${cx+r*.79*Math.cos(am)}" y="${cy+r*.79*Math.sin(am)+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${fmt(v,1)}</text>`;a0=a1});
+   svg.innerHTML=labels.map((l,i)=>`<g transform="translate(${10+i*110},14)"><rect width="14" height="10" y="-9" rx="3" fill="${ser[0].c[i]}"/><text x="19" font-size="12">${l}</text></g>`).join('')+o+`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="13" fill="#5b6b7b">тис. лайків</text>`;return}
+  const vis=ser.filter(z=>!z.hide),mr=Math.max(...vis.flatMap(z=>z.d.filter(v=>v!=null))),st=10**Math.floor(Math.log10(mr))/2,mx=Math.ceil(mr*1.08/st/4)*st*4,L=48,B=24,T=30,R=10,n=labels.length,cw=(W-L-R)/n;
+  const X=i=>L+cw*(i+.5),Y=v=>H-B-v/mx*(H-B-T);let g='';
+  for(let k=0;k<=4;k++){const v=mx*k/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e6edf3"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#5b6b7b">${fmt(v,v<10&&v>0?1:0)}</text>`}
+  labels.forEach((l,i)=>g+=`<text x="${X(i)}" y="${H-7}" font-size="11" text-anchor="middle" fill="#5b6b7b">${l}</text>`);
+  let o='';vis.forEach((z,si)=>{if(kind==='bar'){const bw=cw*.7/vis.length;z.d.forEach((v,i)=>{if(v==null)return;const x=X(i)-cw*.35+si*bw;o+=`<rect class="hv" data-t="${z.n}, ${labels[i]}: ${fmt(v,1)} ${unit}" x="${x+1}" y="${Y(v)}" width="${bw-2}" height="${H-B-Y(v)}" rx="4" fill="${z.c}"/>`})}
+   else{const pts=z.d.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);const ps=pts.map(p=>p.join(',')).join(' ');
+    if(z.area)o+=`<polygon points="${pts[0][0]},${H-B} ${ps} ${pts.at(-1)[0]},${H-B}" fill="${z.c}" opacity=".15"/>`;
+    o+=`<polyline points="${ps}" fill="none" stroke="${z.c}" stroke-width="${z.dash?2:3}" ${z.dash?'stroke-dasharray="7 5"':''}/>`;
+    if(!z.dash)z.d.forEach((v,i)=>{if(v!=null)o+=`<circle class="hv" data-t="${z.n}, ${labels[i]}: ${fmt(v,v%1?1:0)} ${unit}" cx="${X(i)}" cy="${Y(v)}" r="5" fill="${z.c}" stroke="#fff" stroke-width="2"/>`});
+    else{const p=pts.at(-1);o+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#fff" stroke="${z.c}" stroke-width="2"/><text x="${p[0]-8}" y="${p[1]-10}" text-anchor="end" font-size="12" font-weight="700" fill="${z.c}">прогноз ?</text>`}}});
+  svg.innerHTML=g+o+leg};
+ el._draw=draw;new ResizeObserver(draw).observe(el);draw();
+ el.addEventListener('mousemove',e=>{const t=e.target.closest('.hv');if(!t){tip.style.display='none';return}const r=el.getBoundingClientRect();tip.textContent=t.dataset.t;tip.style.display='block';tip.style.left=Math.min(e.clientX-r.left+10,r.width-170)+'px';tip.style.top=(e.clientY-r.top-34)+'px'});
+ el.addEventListener('mouseleave',()=>tip.style.display='none')}
+const trend={n:'Тренд Жанет',c:OR,dash:true,d:[1,2,3,4,5,6,7].map(x=>sl*x+ic)};
+chart($('c1'),'line',[...M,'Лип'],[{n:'Жанет',c:BL,d:[...D.jv,null]},{n:'Федір',c:GR,d:[...D.fv,null]},trend],'тис. переглядів');
+$('trOn').onchange=e=>{trend.hide=!e.target.checked;$('c1')._draw()};
+chart($('c2'),'bar',M,[{n:'Жанет',c:BL,d:D.jl},{n:'Федір',c:GR,d:D.fl}],'тис. лайків');
+chart($('c3'),'line',M,[{n:'Жанет',c:BL,d:D.ja,area:true},{n:'Федір',c:GR,d:D.fa,area:true}],'₴');
+chart($('c4'),'donut',['Жанет','Федір'],[{d:[3.3,2.0],c:[BL,GR]}],'');
+
+
+/* ---------- subject accounts ---------- */
+const ACC={0:['soft.tools','Програмні засоби','#1e88e5','#16a34a','<rect x="22" y="28" width="56" height="44" rx="6" fill="#fff"/><rect x="22" y="28" width="56" height="10" rx="5" fill="#bbdefb"/><path d="M30 64l10-10 8 6 14-14 8 6" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><text x="30" y="50" font-size="10" font-weight="800" fill="#1e88e5" font-family="Rubik,sans-serif">fx</text>'],
+ 1:['algebra','Алгебра','#1e88e5','#26c6da','<text x="50" y="62" text-anchor="middle" font-size="38" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">x²</text>'],
+ 2:['economics','Економіка','#16a34a','#4dd0e1','<path d="M42 26h16l-2 10 14 40H30l14-40z" fill="#fff"/><path d="M42 26q8 8 16 0" fill="none" stroke="#16a34a" stroke-width="2"/><path d="M38 52h24" stroke="#16a34a" stroke-width="2"/>'],
+ 3:['finance','Фінанси','#00897b','#1e88e5','<circle cx="50" cy="50" r="24" fill="none" stroke="#fff" stroke-width="5"/><text x="50" y="61" text-anchor="middle" font-size="30" font-weight="800" fill="#fff" font-family="Rubik,sans-serif">₴</text>'],
+ 4:['physics','Фізика','#1565c0','#16a34a','<path d="M22 76Q50 2 78 76" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="38" r="8" fill="#ffeb3b"/><path d="M18 78h64" stroke="#fff" stroke-width="3"/>'],
+ 5:['media.analytics','Медіааналітика','#0097a7','#43a047','<rect x="26" y="52" width="11" height="22" rx="2" fill="#fff"/><rect x="44" y="40" width="11" height="34" rx="2" fill="#fff"/><rect x="62" y="28" width="11" height="46" rx="2" fill="#fff"/><path d="M24 44l18-10 14 6 20-16" fill="none" stroke="#ffeb3b" stroke-width="3"/>']};
+const subAv=k=>{const a=ACC[k],i='s'+(uid++);return `<svg class="pa" viewBox="0 0 100 100" role="img" aria-label="аватарка ${a[0]}"><defs><linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a[2]}"/><stop offset="1" stop-color="${a[3]}"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="url(#${i})"/>${a[4]}</svg>`};
+const VF='<svg class="vf" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#1e88e5"/><path d="M5.5 10.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const AGO=['закріплений пост','2 год тому','1 год тому','45 хв тому','20 хв тому','щойно'],LK=[4120,1248,986,2310,1574,3402];
+document.querySelectorAll('.ph').forEach(p=>{const k=p.dataset.a;p.innerHTML=`${subAv(k)}<div><b>@${ACC[k][0]}</b>${VF}<small>${ACC[k][1]} · ${AGO[k]}${+k?` · завдання ${k} з 5`:''}</small></div><button class="fol">Стежити</button>`});
+document.querySelectorAll('.ph .fol').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.textContent=b.classList.contains('on')?'Ви стежите':'Стежити'});
+const HEART='<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="currentColor"/></svg>',CMT='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+document.querySelectorAll('.pf').forEach(p=>{const k=p.dataset.a;let n=LK[k];p.innerHTML=`<button class="lk">${HEART}<span>${fmt(n)}</span></button><button class="cm">${CMT}<span>${+k?'Відповідайте на питання вище':'Оберіть програму і спробуйте'}</span></button>`;
+ const b=p.querySelector('.lk');b.onclick=()=>{b.classList.toggle('on');b.querySelector('span').textContent=fmt(n+(b.classList.contains('on')?1:0))};p.querySelector('.cm').onclick=()=>(+k?$('q'+k):$('softGrid')).scrollIntoView({behavior:'smooth',block:'center'})});
+
+/* ---------- formula calculator ---------- */
+const num=id=>parseFloat(($(id).value||'').replace(/\s/g,'').replace(',','.'));
+function fcalc(){const out=$('fout'),T=$('fT'),sv=$('fP');
+ let ex=$('ff').value.replace(/(\d),(\d)/g,'$1.$2').replace(/\^/g,'**').replace(/×|·/g,'*').replace(/−/g,'-');
+ const ids=ex.match(/[a-zA-Z_]\w*/g)||[],ok=['t','h0','v0','g','sqrt','sin','cos','abs','pi'];
+ let f;try{if(!/^[\w\s+\-*/().]*$/.test(ex)||ids.some(x=>!ok.includes(x)))throw 0;
+  const F=new Function('t','h0','v0','g','sqrt','sin','cos','abs','pi','return ('+ex+')');const h0=num('fh0'),v0=num('fv0'),g=num('fg');
+  f=t=>F(t,h0,v0,g,Math.sqrt,Math.sin,Math.cos,Math.abs,Math.PI);if(!isFinite(f(1)))throw 0}
+ catch(e){out.innerHTML='<div style="grid-column:1/-1;background:#fff7f7"><b class="bad" style="font-size:16px">Помилка у формулі</b>Використовуйте t, h0, v0, g, числа і знаки + − * / ^ ( ). Мінус перед степенем пишіть так: -1*t^2.</div>';T.innerHTML='';sv.innerHTML='';return}
+ let a=num('ft0'),b=num('ft1'),st=num('fst');if(!(st>0))st=.1;if(!(b>a)){b=a+1}
+ const n=Math.min(500,Math.round((b-a)/st));const P=[];for(let i=0;i<=n;i++){const t=+(a+i*st).toFixed(6);P.push([t,f(t)])}
+ let mi=0;P.forEach((p,i)=>{if(p[1]>P[mi][1])mi=i});
+ let root=null;for(let i=1;i<P.length;i++){if(P[i-1][1]>0&&P[i][1]<=0){const[t1,y1]=P[i-1],[t2,y2]=P[i];root=t1+(t2-t1)*y1/(y1-y2);break}}
+ const tx=num('ftx'),vx=isFinite(tx)?f(tx):NaN;
+ out.innerHTML=`<div>При t = ${isFinite(tx)?fmt(tx,2):'?'}<b>${isFinite(vx)?fmt(vx,3):'—'}</b></div>`;
+ T.innerHTML='<tr><th></th><th>A: t</th><th>B: значення формули</th></tr>'+P.map((p,i)=>`<tr><th>${i+2}</th><td>${fmt(p[0],2)}</td><td>${fmt(p[1],3)}</td></tr>`).join('');
+ const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const ys=P.map(p=>p[1]),y0=Math.min(0,...ys),y1=Math.max(...ys,1e-9),L=40,B=20,Tp=8,R=8;
+ const X=t=>L+(t-a)/(P.at(-1)[0]-a||1)*(W-L-R),Y=y=>H-B-(y-y0)/(y1-y0||1)*(H-B-Tp);
+ sv.innerHTML=`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#90a4ae"/><text x="${L-5}" y="${Y(y1)+4}" font-size="11" text-anchor="end" fill="#5b6b7b">${fmt(y1,1)}</text><text x="${L-5}" y="${Y(0)+4}" font-size="11" text-anchor="end" fill="#5b6b7b">0</text><text x="${W-R}" y="${H-5}" font-size="11" text-anchor="end" fill="#5b6b7b">t = ${fmt(P.at(-1)[0],1)}</text><text x="${L}" y="${H-5}" font-size="11" fill="#5b6b7b">${fmt(a,1)}</text>
+ <polyline points="${P.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="#1e88e5" stroke-width="3"/>`}
+['fh0','fv0','fg','ff','ft0','ft1','fst','ftx'].forEach(i=>$(i).oninput=fcalc);new ResizeObserver(fcalc).observe($('fP'));fcalc();
+
+
+function sew(){const g=i=>Math.max(0,Math.round(+$(i).value||0)),a=g('sa'),b=g('sb'),c=g('sc');
+ const t=2*a+1.5*b+3*c,h=4*a+2*b+6*c,n=a+b+c,p=400*a+250*b+700*c,okk=t<=90&&h<=160&&n>=30,d=p-19000;
+ $('sfx').innerHTML=`<div><code>Тканина =2·E2+1,5·E3+3·E4</code><span>= 2·${a} + 1,5·${b} + 3·${c} = <b class="${t<=90?'':'bad'}">${fmt(t,1)} м</b></span></div>
+ <div><code>Час =4·E2+2·E3+6·E4</code><span>= 4·${a} + 2·${b} + 6·${c} = <b class="${h<=160?'':'bad'}">${fmt(h)} год</b></span></div>
+ <div><code>Прибуток =400·E2+250·E3+700·E4</code><span>= 400·${a} + 250·${b} + 700·${c} = <b>${fmt(p)} ₴</b></span></div>
+ <div><code>Кількість =E2+E3+E4</code><span>= <b class="${n>=30?'':'bad'}">${n} суконь</b></span></div>`;
+ const row=(l,v,w,ok)=>`<div class="rb"><span>${l}</span><i style="--w:${Math.min(100,w).toFixed(0)}%;background:linear-gradient(90deg,${ok?'var(--gr)':'var(--red)'} var(--w),#eef2f5 0)"></i><b class="${ok?'':'bad'}">${v}</b></div>`;
+ $('sres').innerHTML=row('Тканина',`${fmt(t,1)} / 90 м`,t/90*100,t<=90)+row('Час',`${fmt(h)} / 160 год`,h/160*100,h<=160)+row('Сукні',`${n} (≥ 30)`,n/30*100,n>=30)
+ +`<div class="note" style="margin-top:8px">Прибуток вашого плану:</div><div class="big ${okk?'':'bad'}">${fmt(p)} ₴</div>
+ <div class="note">${okk?'План можливий ✔':'План порушує обмеження ✖ — такого цех не пошиє'}</div>`}
+['sa','sb','sc'].forEach(i=>$(i).oninput=sew);sew();
+
+/* ---------- questions ---------- */
+const Q={
+ q1:[{id:'a',t:'При якому цілому значенні x (см) об’єм коробки найбільший?',ans:4,tol:0,u:'см'},
+     {id:'b',t:'Чому дорівнює найбільший об’єм при цілому x (см³)?',ans:1056,tol:.5,u:'см³'}],
+ q2:[{id:'a',t:'Якщо пошити 10 «Класика», 20 «Літня» і 10 «Вечірня», на скільки гривень зменшиться прибуток порівняно з максимальним?',ans:3000,tol:.5,u:'₴',abs:true},
+     {id:'b',t:'Якщо пошити 5 «Класика», 30 «Літня» і 10 «Вечірня», на скільки гривень зменшиться прибуток порівняно з максимальним?',ans:2500,tol:.5,u:'₴',abs:true}],
+ q3:[{id:'a',t:'Яка сума буде на рахунку через 3 роки (₴, округліть до цілих)?',ans:29631,tol:1.5,u:'₴'},
+     {id:'b',t:'Через скільки повних років сума вперше перевищить 40 000 ₴?',ans:6,tol:0,u:'р.'}],
+ q4:[{id:'a',t:'Яка найбільша висота підйому м’яча (м, з точністю до 0,1)?',ans:21.9,tol:.06,u:'м'},
+     {id:'b',t:'Через скільки секунд м\'яч упаде на землю (з точністю до 0,1)?',ans:4.155,tol:.06,u:'с',show:'≈ 4,2'}],
+ q5:[{id:'a',t:'На скільки відсотків більше лайків у Жанет, ніж у Федора, у червні?',ans:65,tol:.6,u:'%'},
+     {id:'b',t:'На скільки відсотків зросли перегляди Жанет з січня до червня?',ans:150,tol:.6,u:'%'},
+     {id:'c',t:'За лінійною лінією тренда, скільки тисяч переглядів очікує Жанет у липні?',ch:['31,2','33,7','36,5','39,0'],ans:1},
+     {id:'d',t:'З якого місяця (номер) дохід Жанет від реклами вперше перевищив дохід Федора?',ans:4,tol:0,u:'міс.'}]};
+const REW=[{b:1,s:1000,l:500,m:300},{b:.75,s:500,l:250,m:150},{b:.5,s:200,l:100,m:50}];
+let S={sub:0,like:0,money:0,pts:0},A={};
+function renderQ(){for(const k in Q){$(k).innerHTML=Q[k].map((q,i)=>{const id=k+q.id;A[id]={tries:0,done:false};
+ const inp=q.ch?`<div class="opts">${q.ch.map((c,j)=>`<label><input type="radio" name="${id}" value="${j}">${c}</label>`).join('')}</div>`:`<input type="text" inputmode="decimal" id="in_${id}" aria-label="Відповідь" placeholder="число"> <span>${q.u}</span>`;
+ return `<div class="q" id="box_${id}"><p>Питання ${i+1}. ${q.t}</p><div class="row">${inp}<button class="btn" data-q="${id}">Перевірити</button><span class="tries" id="tr_${id}">Спроб: 3</span></div><div class="fb" id="fb_${id}"></div></div>`}).join('')}}
+renderQ();
+document.body.addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(b)check(b.dataset.q,b)});
+document.body.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id&&e.target.id.startsWith('in_')){const id=e.target.id.slice(3);check(id,document.querySelector(`button[data-q="${id}"]`))}});
+function check(id,btn){const st=A[id];if(st.done)return;const q=Q[id.slice(0,2)].find(x=>x.id===id.slice(2));let v,good;
+ if(q.ch){const r=document.querySelector(`input[name="${id}"]:checked`);if(!r){$('fb_'+id).textContent='Оберіть варіант відповіді.';return}v=+r.value;good=v===q.ans}
+ else{const raw=$('in_'+id).value.replace(/\s/g,'').replace(',','.');if(raw===''||isNaN(+raw)){$('fb_'+id).textContent='Введіть число.';return}v=+raw;good=Math.abs((q.abs?Math.abs(v):v)-q.ans)<=q.tol+1e-9}
+ const box=$('box_'+id);
+ if(good){const r=REW[st.tries];st.done=true;S.sub+=r.s;S.like+=r.l;S.money+=r.m;S.pts+=r.b;box.classList.add('done');btn.disabled=true;
+  $('fb_'+id).innerHTML=`<b class="ok">Правильно!</b> +${fmt(r.b,2)} бала, +${fmt(r.s)} підписників, +${fmt(r.l)} лайків, +${r.m} ₴ на картку.`;toast(`+${fmt(r.s)} підписників і +${r.m} ₴!`);upd(true)}
+ else{st.tries++;const left=3-st.tries;$('tr_'+id).textContent='Спроб: '+left;
+  if(left<=0){st.done=true;box.classList.add('fail');btn.disabled=true;const right=q.ch?q.ch[q.ans]:(q.show||fmt(q.ans,q.ans%1?1:0));$('fb_'+id).innerHTML=`<b class="bad">Спроби вичерпано.</b> Розберіть розв’язання в таблиці або GeoGebra.`}
+  else $('fb_'+id).innerHTML=`<b class="bad">Ще не так.</b> Залишилось спроб: ${left}. Перевірте розрахунок у таблиці.`}
+ upd()}
+function upd(b){const set=(i,t)=>{const e=$(i);if(e.textContent!==t){e.textContent=t;if(b){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}}};
+ set('sSub',fmt(S.sub));set('sLike',fmt(S.like));set('sMoney',fmt(S.money)+' ₴');set('sPts',fmt(S.pts,S.pts%1?2:0));
+ $('fSub').textContent=fmt(S.sub);$('fLike').textContent=fmt(S.like);$('fMoney').textContent=fmt(S.money)+' ₴';$('fPts').textContent=fmt(S.pts,S.pts%1?2:0);
+ const all=Object.values(A),done=all.filter(x=>x.done).length,name=$('meName').textContent;
+ $('fText').textContent=done<all.length?`${name}, розв’язано ${done} з ${all.length} питань. Продовжуйте — аудиторія чекає!`:`${name}, завдання виконано! У вас ${fmt(S.sub)} підписників і ${fmt(S.like)} лайків, ви заробили ${fmt(S.money)} ₴. ${S.pts>=10?'Ви — зірка ФормуЛайку!':S.pts>=6?'Чудовий старт блогера-аналітика!':'Попрактикуйтесь ще — і ваш канал вистрілить!'}`}
+$('again').onclick=()=>{S={sub:0,like:0,money:0,pts:0};renderQ();upd();location.hash='#t1'};
+upd();
+}
+</script>
+</body>
+</html>
